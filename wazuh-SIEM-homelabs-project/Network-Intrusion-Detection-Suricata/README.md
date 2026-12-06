@@ -74,4 +74,14 @@ Suricata successfully detected and recorded the network traffic. This helped me 
 
   ```powershell
   Set-NetFirewallProfile -Profile Domain, Private, Public -LogAllowed True -LogBlocked True
-  Get-NetFirewallProfile | Format-Table Name, Enabled, LogAllowed, LogBlocked, LogFileName
+  
+<img width="591" height="115" alt="Screenshot 2026-12-06 145550" src="https://github.com/user-attachments/assets/2b4d2cb4-4afe-4c35-8871-bed12989b3b3" />
+
+-Checked the firewall logs
+  - The log file was stored at : 
+  ```powershell
+  C:\Windows\System32\LogFiles\Firewall\pfirewall.log
+
+
+<img width="891" height="452" alt="Screenshot 2026-12-04 214110" src="https://github.com/user-attachments/assets/04a5219d-6ff6-4afd-81a6-ed2b9c7ff82e" />
+
