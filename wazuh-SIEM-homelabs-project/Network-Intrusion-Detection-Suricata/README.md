@@ -63,6 +63,7 @@ I performed several tests to check whether these tools could detect suspicious a
 
 Suricata successfully detected and recorded the network traffic. This helped me understand how an IDS identifies network activities based on detection rules.
 
+-----
 
 ### 3.2 Windows Firewall — Firewall Log Investigation
 
@@ -101,3 +102,180 @@ Suricata successfully detected and recorded the network traffic. This helped me 
   ```
 
  <img width="445" height="275" alt="Screenshot 2026-12-06 153222" src="https://github.com/user-attachments/assets/e2236ae7-2c16-4af0-bc14-ccec05d4a489" />
+
+
+- Investigated the recorded network activities :
+  - Windows Firewall received the incoming ICMP requests.
+  - Windows Firewall blocked the requests.
+  - The firewall recorded four DROP ICMP entries.
+    
+ <img width="751" height="120" alt="Screenshot 2026-12-06 153551" src="https://github.com/user-attachments/assets/6aeec70f-29be-46a6-bbf3-06e5937a52ae" />
+
+| Field | Value | Explanation |
+| :--- | :--- | :--- |
+| Date | `2026-12-04` | Date of activity |
+| Time | `05:50:34` | Time of activity |
+| Action | `DROP` | Firewall blocked the traffic |
+| Protocol | `ICMP` | Ping protocol |
+| Source IP | `192.168.137.129` | Ubuntu |
+| Destination IP | `192.168.137.131` | Windows 11 |
+| ICMP Type | `8` | Echo Request |
+| ICMP Code | `0` | ICMP code |
+| Direction | `RECEIVE` | Incoming traffic |
+
+**Conclusion :**
+
+Windows Firewall successfully recorded network activities and blocked the incoming ping requests during the test.
+
+-----
+ 
+### 3.3 Microsoft Defender - Antivirus Detection Test
+
+**Objective:** To test whether Microsoft Defender could detect a test file.
+
+**What I did:**
+- Checked Microsoft Defender’s protection status using PowerShell:
+  - I executed: `Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated`
+
+<img width="870" height="120" alt="Screenshot 2026-12-04 221814" src="https://github.com/user-attachments/assets/c97cbdfb-51b5-462f-9b9d-60c1efb6483a" />
+
+  - The output showed the Defender service is running, antivirus protection is enabled, real-time protection is active, and antivirus signature last update is on `3/12/2026`.
+  - It means Microsoft Defender continuously monitors files and activities on my computer. For example, when I download or open a potentially harmful file, Defender can check it and respond if it detects a threat.
+
+- Confirmed that real-time protection was enabled:
+  - I opened **Windows Security - Virus and Threat Protection** to make sure **Real-time protection** is still **On**.
+ 
+  <img width="787" height="367" alt="Screenshot 2026-12-04 222220" src="https://github.com/user-attachments/assets/789ed686-4cd5-4d91-9803-ae5bfa9e5d43" />
+
+
+- Downloaded the harmless EICAR test file:
+  - **What is EICAR?** EICAR stands for European Institute for Computer Antivirus Research. It provides a standard test string that antivirus products recognise as a test threat.
+
+- Checked Microsoft Defender's Protection History and event logs:
+
+<img width="707" height="565" alt="Screenshot 2026-12-06 154057" src="https://github.com/user-attachments/assets/5b02c534-2668-4a34-b42f-1fa66dd5e9df" />
+<img width="473" height="332" alt="Screenshot 2026-12-04 223643" src="https://github.com/user-attachments/assets/f97fee94-8f6c-44b9-b24e-dbc0e4a132ea" />
+
+
+| Field | Result | Meaning |
+| :--- | :--- | :--- |
+| Detection | `Tool:Win32/EICAR_Test_File` | Defender recognised the EICAR test file |
+| Severity | `Severe` | Defender assigned a severe threat classification |
+| Status | `Removed` | The detected item was removed |
+| Affected file | `Unconfirmed 266747.crdownload` | The downloaded file was detected |
+| Source URL | `https://secure.eicar.org/eicar_com.zip` | The EICAR test download source |
+
+**Conclusion:**
+Microsoft Defender successfully detected and quarantined the EICAR test file.
+
+
+-----
+
+### 3.4 Wazuh – Security Event Monitoring
+
+**Objective:** The goal is to make Suricata alerts available in the Wazuh Dashboard, so we can monitor and investigate network security events centrally.
+
+- **Suricata Integration to Wazuh**
+  - Suricata generates security event records in the `eve.json` file. This file contains structured information about detected network activities, including source IP, destination IP, protocol, alert signature, and timestamp.
+  - **Step 1: Configure Wazuh to collect Suricata logs**
+    - Suricata stores its security events in `eve.json`. Wazuh was configured to monitor this file.
+    - First, open the Wazuh configuration file on Ubuntu Server: `sudo nano /var/ossec/etc/ossec.conf`
+    - Then add this to the file:
+
+      ```xml
+      <localfile>
+        <log_format>json</log_format>
+        <location>/var/log/suricata/eve.json</location>
+      </localfile>
+      ```
+
+    - **Explanation:**
+      - `log_format`: Tells Wazuh that the log uses JSON format.
+      - `location`: Specifies where the Suricata log file is stored.
+      - Wazuh Logcollector will monitor this file for new events.
+
+  - **Step 2: Verify log collection**
+    - Run the following command:
+
+      ```bash
+      sudo grep -i -E 'eve.json|suricata|logcollector' /var/ossec/logs/ossec.log | tail -n 20
+      ```
+
+    - The output showed: `Analyzing file: '/var/log/suricata/eve.json'`
+    - This confirmed that Wazuh was monitoring the Suricata log file.
+
+<img width="868" height="273" alt="Screenshot 2026-12-05 014122" src="https://github.com/user-attachments/assets/ea411c44-1d71-4fdb-b5fc-6488580f3c85" />
+
+
+  - **Step 3: Generate and verify a test alert**
+    - From Windows PowerShell, generate ICMP traffic.
+      <img width="527" height="327" alt="Screenshot 2026-12-05 014407" src="https://github.com/user-attachments/assets/0ff9abb0-17ba-4db3-8c5b-561bc5509b3c" />
+
+    - Check Suricata's alerts on Ubuntu.
+      It showed that Wazuh received the alert.
+
+      <img width="852" height="637" alt="Screenshot 2026-12-05 014436" src="https://github.com/user-attachments/assets/bd95172d-2c08-45d3-9b0f-ab6bb7520ad5" />
+
+
+| Field | Result |
+| :--- | :--- |
+| Alert Level | `3` |
+| Source IP | `192.168.137.131` |
+| Destination IP | `192.168.137.129` |
+| Protocol | `ICMP` |
+
+  - This confirmed that Suricata alerts could be monitored through Wazuh.
+
+- **Integrating Microsoft Defender with Wazuh**
+  - **Step 1: Configure the Windows Wazuh Agent**
+    - The Windows Wazuh Agent was configured to collect Microsoft Defender security events.
+    - Add the following configuration inside `<ossec_config>`:
+
+      ```xml
+      <localfile>
+        <location>Microsoft-Windows-Windows Defender/Operational</location>
+        <log_format>eventchannel</log_format>
+      </localfile>
+      ```
+<img width="695" height="516" alt="Screenshot 2026-12-05 191601" src="https://github.com/user-attachments/assets/fb942a63-a17d-4381-ba1c-8da742dd55a5" />
+
+
+    - **Explanation:** This configuration tells the Wazuh Agent to collect security events from the Windows Defender Operational event channel.
+
+  - **Checked the collected events in Wazuh.**
+    <img width="887" height="121" alt="Screenshot 2026-12-05 215241" src="https://github.com/user-attachments/assets/584f21ec-de27-4698-930a-459806bfabb1" />
+
+  - **Results:** Wazuh successfully received alerts from Suricata and Microsoft Defender.
+
+| Rule ID | Description | Meaning |
+| :--- | :--- | :--- |
+| `86601` | Suricata ICMP alert | Detected ping activity |
+| `62123` | Defender detection | Detected the EICAR test file |
+| `62124` | Defender action | Recorded the quarantine action |
+| `657` | Active response | Recorded an active response event |
+
+**Conclusion:**
+Wazuh successfully collected security events from both Suricata and Microsoft Defender. This allowed me to view and investigate different security events in one place.
+
+---
+
+## 4. What I Learned
+
+Through this project, I gained practical experience in:
+
+1. Installing and configuring security tools.
+2. Monitoring network traffic using Suricata.
+3. Reading and understanding firewall logs.
+4. Testing antivirus detection using Microsoft Defender.
+5. Collecting security events using Wazuh.
+6. Investigating security alerts.
+7. Understanding how different security tools work together.
+8. Writing a basic security investigation report.
+
+---
+
+## 5. Conclusion
+
+This project helped me understand how security monitoring works in a SOC environment. I learned how to detect network activities, check firewall logs, test antivirus detection, and collect security events using Wazuh.
+
+Most importantly, I gained hands-on experience in investigating security alerts and understanding the role of different security tools in protecting a system.
