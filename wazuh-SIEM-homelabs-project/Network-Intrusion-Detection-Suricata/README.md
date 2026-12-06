@@ -77,7 +77,7 @@ Suricata successfully detected and recorded the network traffic. This helped me 
   
 <img width="591" height="115" alt="Screenshot 2026-12-06 145550" src="https://github.com/user-attachments/assets/2b4d2cb4-4afe-4c35-8871-bed12989b3b3" />
 
--Checked the firewall logs
+- Checked the firewall logs
   - The log file was stored at :
     
   ```powershell
@@ -85,7 +85,7 @@ Suricata successfully detected and recorded the network traffic. This helped me 
   ```
 <img width="891" height="452" alt="Screenshot 2026-12-04 214110" src="https://github.com/user-attachments/assets/ae0f2eb5-fd45-42b0-9af5-46a289c43e34" />
 
--Sent ping request from ubuntu  to windows
+- Sent ping request from ubuntu  to windows
   I have send ping request from Ubuntu to the Windows VM: 
    
   ```powershell
