@@ -1,4 +1,4 @@
-<img width="825" height="432" alt="Screenshot 2026-12-04 203705" src="https://github.com/user-attachments/assets/4cd79729-7687-43fd-927c-b7475b9359b0" /># Network Intrusion Detection and Security Monitoring Using Suricata IDS and Wazuh SIEM
+# Network Intrusion Detection and Security Monitoring Using Suricata IDS and Wazuh SIEM
 
 - **Investigation Date:** 5 December 2026
 - **Environment:** VMware Virtual Lab
