@@ -63,3 +63,15 @@ I performed several tests to check whether these tools could detect suspicious a
 
 Suricata successfully detected and recorded the network traffic. This helped me understand how an IDS identifies network activities based on detection rules.
 
+
+### 3.2 Windows Firewall — Firewall Log Investigation
+
+**Objective:** To monitor network traffic allowed or blocked by Windows Firewall.
+
+**What I did:**
+- Enabled Windows Firewall logging : to make Windows Firewall to record both allowed and blocked connections.
+  - I executed this in Windows Powershell : 
+
+  ```powershell
+  Set-NetFirewallProfile -Profile Domain, Private, Public -LogAllowed True -LogBlocked True
+  Get-NetFirewallProfile | Format-Table Name, Enabled, LogAllowed, LogBlocked, LogFileName
