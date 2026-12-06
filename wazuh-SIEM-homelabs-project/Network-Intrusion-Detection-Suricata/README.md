@@ -78,10 +78,26 @@ Suricata successfully detected and recorded the network traffic. This helped me 
 <img width="591" height="115" alt="Screenshot 2026-12-06 145550" src="https://github.com/user-attachments/assets/2b4d2cb4-4afe-4c35-8871-bed12989b3b3" />
 
 -Checked the firewall logs
-  - The log file was stored at : 
+  - The log file was stored at :
+    
   ```powershell
-  C:\Windows\System32\LogFiles\Firewall\pfirewall.log
+  C:\Windows\System32\LogFiles\Firewall\pfirewall.log 
+  ```
+<img width="891" height="452" alt="Screenshot 2026-12-04 214110" src="https://github.com/user-attachments/assets/ae0f2eb5-fd45-42b0-9af5-46a289c43e34" />
 
+-Sent ping request from ubuntu  to windows
+  I have send ping request from Ubuntu to the Windows VM: 
+   
+  ```powershell
+  ping -c 4 192.168.137.131
+  ```
 
-<img width="891" height="452" alt="Screenshot 2026-12-04 214110" src="https://github.com/user-attachments/assets/04a5219d-6ff6-4afd-81a6-ed2b9c7ff82e" />
+<img width="426" height="102" alt="Screenshot 2026-12-06 153051" src="https://github.com/user-attachments/assets/1c90fef5-8c31-4ab4-8282-13534ec92c66" />
 
+ Then I executed this in Windows Powershell to seel logs has been recorded:
+   
+  ```powershell
+  Get-Content "$env:windir\System32\LogFiles\Firewall\pfirewall.log" -Tail 30
+  ```
+
+ <img width="445" height="275" alt="Screenshot 2026-12-06 153222" src="https://github.com/user-attachments/assets/e2236ae7-2c16-4af0-bc14-ccec05d4a489" />
