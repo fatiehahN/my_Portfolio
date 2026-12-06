@@ -28,6 +28,8 @@ I performed several tests to check whether these tools could detect suspicious a
 | Ubuntu IP | `192.168.137.129` |
 | Windows IP | `192.168.137.131` |
 
+<img width="1536" height="1024" alt="SOC Lab Environment Architecture Overview" src="https://github.com/user-attachments/assets/24624ba8-0e99-4703-bbda-138af413bbd0" />
+
 ---
 
 ## 3. Project Implementation
