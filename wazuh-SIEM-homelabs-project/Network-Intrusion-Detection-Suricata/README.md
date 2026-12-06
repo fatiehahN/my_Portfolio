@@ -56,5 +56,6 @@ I performed several tests to check whether these tools could detect suspicious a
 
 
 **Conclusion :**
+
 Suricata successfully detected and recorded the network traffic. This helped me understand how an IDS identifies network activities based on detection rules.
 
